@@ -1,6 +1,6 @@
 package bandeau;
-import java.util.List;
 import java.util.LinkedList;
+import java.util.List;
 
 /**
  * Classe utilitaire pour représenter la classe-association UML
@@ -29,8 +29,9 @@ public class Scenario {
      * @param e l'effet à ajouter
      * @param repeats le nombre de répétitions pour cet effet
      */
-    public void addEffect(Effect e, int repeats) {
+    public synchronized  void addEffect(Effect e, int repeats) {
         myElements.add(new ScenarioElement(e, repeats));
+      
     }
 
     /**
@@ -39,10 +40,19 @@ public class Scenario {
      * @param b le bandeau ou s'afficher.
      */
     public void playOn(Bandeau b) {
-        for (ScenarioElement element : myElements) {
-            for (int repeats = 0; repeats < element.repeats; repeats++) {
-                element.effect.playOn(b);
+        new Thread(() -> {
+            synchronized (b) {
+                synchronized (this) {  // Verrouillage de l'ensemble de l'objet Scenario
+                    for (ScenarioElement element : myElements) {
+                        for (int repeats = 0; repeats < element.repeats; repeats++) {
+                            element.effect.playOn(b);
+                        }
+                    }
+                }
             }
-        }
+        }).start();
     }
-}
+       
+
+    }
+
